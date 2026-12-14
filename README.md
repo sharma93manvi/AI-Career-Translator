@@ -4,7 +4,7 @@
 
 International students and newcomers often have strong experience that recruiters in Canada and the US don't recognize: unfamiliar employers, titles that don't map, degrees and grading systems, scale that isn't stated, and company-internal jargon. Career Translator shows a student their resume through a recruiter's eyes, helps them add context *they confirm*, and rewrites their experience in North American hiring language **without inventing anything**.
 
-Live demo: `<your Vercel URL>` · 2-minute video: `<link>`
+**Live demo: [ai-career-translator.vercel.app](https://ai-career-translator.vercel.app)** · How it works: [/how-it-works](https://ai-career-translator.vercel.app/how-it-works)
 
 ## The experience
 
