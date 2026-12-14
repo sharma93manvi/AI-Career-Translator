@@ -30,11 +30,17 @@ export type ClaudeClient = Pick<Anthropic, "beta">;
 let cached: Anthropic | null = null;
 export function getClient(): ClaudeClient {
   if (!cached) {
-    // An empty ANTHROPIC_API_KEY would shadow an `ant auth login` sign-in, so ignore it.
-    if (process.env.ANTHROPIC_API_KEY === "") delete process.env.ANTHROPIC_API_KEY;
+    // Trim stray spaces or newlines pasted into a hosting dashboard. An empty value would
+    // also shadow an `ant auth login` sign-in, so treat it as unset.
+    const key = process.env.ANTHROPIC_API_KEY?.trim();
+    if (!key) delete process.env.ANTHROPIC_API_KEY;
+    if (!key && process.env.VERCEL)
+      throw new TranslatorError("ANTHROPIC_API_KEY isn't set for this deployment. Add it in Vercel (Settings > Environment Variables, Production) and redeploy.");
     try {
-      cached = new Anthropic(); // ANTHROPIC_API_KEY, or the `ant auth login` profile on this machine
-    } catch {
+      // With a key, use it. Without one (your own machine), the SDK uses the `ant auth login` sign-in.
+      cached = key ? new Anthropic({ apiKey: key }) : new Anthropic();
+    } catch (e) {
+      console.error("Claude client setup failed:", e instanceof Error ? e.message : "unknown");
       throw new TranslatorError("No Claude credentials found. On your own machine run `ant auth login`; when deployed, set ANTHROPIC_API_KEY (see README).");
     }
   }
@@ -68,8 +74,11 @@ export async function callClaude<S extends z.ZodType>(
       throw new TranslatorError("Couldn't reach the Claude API. Please try again.");
     if (error instanceof Anthropic.APIError)
       throw new TranslatorError(`The Claude API returned an error (${error.status}). Please try again.`);
-    if (error instanceof Anthropic.AnthropicError)
-      throw new TranslatorError("No Claude credentials found. On your own machine run `ant auth login`; when deployed, set ANTHROPIC_API_KEY (see README).");
+    if (error instanceof Anthropic.AnthropicError) {
+      // SDK-side errors (before any request is sent). Their messages contain no user text or secrets.
+      console.error("Claude SDK error:", error.name, error.message);
+      throw new TranslatorError(`Couldn't call Claude: ${error.message}`);
+    }
     throw error;
   }
   if (response.stop_reason === "refusal")
