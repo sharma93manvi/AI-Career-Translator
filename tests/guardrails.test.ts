@@ -79,6 +79,13 @@ describe("building blocks", () => {
     expect([...numbersIn("R$ 80 mil, 1,200 users, CGPA 7.80")].sort()).toEqual(["1200", "7.8", "80"]);
   });
 
+  it("doesn't mistake system names for seniority, or let them justify it", () => {
+    const sap = normalize("SD and MM. Mostly reports and user exits.");
+    expect(unsupportedSeniority("Built reports in the SAP Materials Management (MM) module", sap)).toEqual([]);
+    expect(unsupportedSeniority("Materials Management reports and project management", sap)).toEqual(["management"]);
+    expect(unsupportedSeniority("Managed a team", normalize("Worked on SAP Materials Management"))).toEqual(["managed"]);
+  });
+
   it("requires seniority words to exist in the evidence", () => {
     expect(new Set(unsupportedSeniority("Led the payments team as Senior Engineer", normalize(ARJUN)))).toEqual(new Set(["led", "senior"]));
     // Rafael's resume really says "Led Black Friday campaign", so 'led' is allowed for him.

@@ -27,7 +27,7 @@ export const RecruiterItemSchema = z.object({
     .describe("One or two sentences: why a North American recruiter may not recognize or may misread this."),
   suggested_context: z
     .string()
-    .describe("Draft context to sit BESIDE the original (never replacing it). Empty if you don't know enough; ask a question instead."),
+    .describe("Draft context to sit BESIDE the original (never replacing it). Only words that could go on the resume as they are: no notes to the user, no 'please confirm'. Empty if you don't know enough; ask a question instead."),
   na_equivalents: z
     .array(z.string())
     .describe("Titles only: 1-3 closest common North American titles, never more senior than the evidence. Empty for other categories."),

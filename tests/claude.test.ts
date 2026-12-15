@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 
-import { TranslatorError, analyze } from "@/lib/claude";
+import { TranslatorError, analyze, stripConfirmNote } from "@/lib/claude";
 import { PERSONAS } from "@/lib/samples";
 
 const ARJUN = PERSONAS[0].resume;
@@ -68,5 +68,12 @@ describe("analyze", () => {
         }),
     });
     await expect(analyze(client, ARJUN, "Canada", "")).rejects.toThrow(/API key/);
+  });
+});
+
+describe("stripConfirmNote", () => {
+  it("drops notes to the user but keeps real parentheses", () => {
+    expect(stripConfirmNote("Global IT services company (please confirm this description before using it)")).toBe("Global IT services company");
+    expect(stripConfirmNote("Custom code in ABAP (SAP's programming language)")).toBe("Custom code in ABAP (SAP's programming language)");
   });
 });

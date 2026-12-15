@@ -89,9 +89,17 @@ export const SENIORITY_FAMILIES: Record<string, string[]> = {
   architect: ["architect", "architected"],
 };
 
+/**
+ * Names of software modules and systems where "management" says nothing about level, e.g. SAP
+ * Materials Management. Deliberately short: "project management" or "team management" still count.
+ * Removed from the evidence too, so listing the module can't justify "managed a team".
+ */
+const SYSTEM_NAMES =
+  /\b(?:(?:materials|customer relationship|content|database|learning) management|(?:warehouse|inventory|order) management (?:system|software|module)s?)\b/g;
+
 export function unsupportedSeniority(text: string, corpusNorm: string): string[] {
-  const words = new Set(normalize(text).split(" "));
-  const corpusWords = new Set(corpusNorm.split(" "));
+  const words = new Set(normalize(text).replace(SYSTEM_NAMES, " ").split(" "));
+  const corpusWords = new Set(corpusNorm.replace(SYSTEM_NAMES, " ").split(" "));
   const flagged: string[] = [];
   for (const forms of Object.values(SENIORITY_FAMILIES)) {
     const used = forms.filter((f) => words.has(f));

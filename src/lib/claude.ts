@@ -90,6 +90,10 @@ export async function callClaude<S extends z.ZodType>(
   return response.parsed_output as z.infer<S>;
 }
 
+/** Confirmed context goes onto the resume verbatim, so drop asides like "(please confirm this)". */
+export const stripConfirmNote = (text: string) =>
+  text.replace(/\s*[([][^()[\]]*\b(?:please|confirm|verify|double-check)\b[^()[\]]*[)\]]/gi, "").trim();
+
 export async function analyze(client: ClaudeClient, resume: string, country: Country, jobDescription: string): Promise<Analysis> {
   const analysis = await callClaude(client, AnalysisSchema, systemPrompt(country), analyzePrompt(country, resume, jobDescription));
   // Re-number ids ourselves: the UI keys on them and they must be unique.
@@ -97,6 +101,7 @@ export async function analyze(client: ClaudeClient, resume: string, country: Cou
   analysis.items.forEach((item, i) => {
     map.set(item.id, `item-${i + 1}`);
     item.id = `item-${i + 1}`;
+    item.suggested_context = stripConfirmNote(item.suggested_context);
   });
   analysis.questions.forEach((q, i) => {
     q.id = `q-${i + 1}`;
