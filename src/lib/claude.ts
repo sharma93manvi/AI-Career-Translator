@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 
-import { answersBlock, claimsFor, confirmedBlock } from "./guardrails";
+import { answersBlock, claimsFor, confirmedBlock, normalize, unsupportedSeniority } from "./guardrails";
 import { VERIFY_SYSTEM_PROMPT, analyzePrompt, generatePrompt, systemPrompt, verifyPrompt } from "./prompts";
 import {
   AnalysisSchema,
@@ -90,6 +90,10 @@ export async function callClaude<S extends z.ZodType>(
   return response.parsed_output as z.infer<S>;
 }
 
+/** "management" alone is let through: "incident management" names an activity, not a level. */
+export const raisesLevel = (draft: string, resume: string) =>
+  unsupportedSeniority(draft, normalize(resume)).some((w) => w !== "management");
+
 /** Confirmed context goes onto the resume verbatim, so drop asides like "(please confirm this)". */
 export const stripConfirmNote = (text: string) =>
   text.replace(/\s*[([][^()[\]]*\b(?:please|confirm|verify|double-check)\b[^()[\]]*[)\]]/gi, "").trim();
@@ -102,6 +106,8 @@ export async function analyze(client: ClaudeClient, resume: string, country: Cou
     map.set(item.id, `item-${i + 1}`);
     item.id = `item-${i + 1}`;
     item.suggested_context = stripConfirmNote(item.suggested_context);
+    // Confirmed context counts as evidence, so our own draft must not introduce "led" or "managed".
+    if (item.category === "jargon" && raisesLevel(item.suggested_context, resume)) item.suggested_context = "";
   });
   analysis.questions.forEach((q, i) => {
     q.id = `q-${i + 1}`;
