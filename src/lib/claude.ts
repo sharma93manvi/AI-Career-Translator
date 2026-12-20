@@ -17,7 +17,7 @@ import {
   type Verification,
 } from "./schemas";
 
-export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+export const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export const EFFORT = (process.env.CLAUDE_EFFORT || "medium") as Effort;
 

@@ -40,8 +40,8 @@ describe("analyze", () => {
     const { headers, body } = sent[0];
     expect(headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
     expect(body.fallbacks).toBe("default");
-    expect(body.model).toBe("claude-opus-5-5");
-    expect(body).not.toHaveProperty("thinking"); // Opus 5.5 always thinks; disabling it is a 400
+    expect(body.model).toBe("claude-sonnet-5-5");
+    expect(body).not.toHaveProperty("thinking"); // thinking stays adaptive; disabling it is a 400 on current models
     const oc = body.output_config as { effort: string; format: { type: string } };
     expect(oc.effort).toBe("medium");
     expect(oc.format.type).toBe("json_schema");

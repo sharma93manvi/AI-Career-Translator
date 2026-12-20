@@ -71,7 +71,7 @@ Browser (React, in-memory state only)
  ready · double-check · held back (with reasons)
 ```
 
-**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, Motion, and the Anthropic TypeScript SDK. It uses Claude through structured outputs, with server-side refusal fallbacks. The default model is Claude Opus 5.5; any Claude model can be set with `CLAUDE_MODEL`.
+**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, Motion, and the Anthropic TypeScript SDK. It uses Claude through structured outputs, with server-side refusal fallbacks. The default model is Claude Sonnet 5.5; any Claude model can be set with `CLAUDE_MODEL`.
 
 | Path | What's in it |
 |---|---|
@@ -124,7 +124,7 @@ Or put `ANTHROPIC_API_KEY=...` in `.env.local` (copy [`.env.example`](.env.examp
 | Variable | Default | Purpose |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | unset | Required when deployed. Locally, `ant auth login` works instead. |
-| `CLAUDE_MODEL` | `claude-opus-5-5` | Model for all three calls. `claude-haiku-5-5` is much cheaper. |
+| `CLAUDE_MODEL` | `claude-sonnet-5-5` | Model for all three calls. `claude-haiku-5-5` is much cheaper; `claude-opus-5-5` is the most capable. |
 | `CLAUDE_EFFORT` | `medium` | `low` is faster and cheaper; `high` is more thorough. |
 | `RATE_LIMIT_PER_HOUR` | `30` | Per IP, per server instance: a speed bump, not a quota |
 | `ACCESS_CODE` | unset | If set, visitors must enter it before translating |

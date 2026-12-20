@@ -99,7 +99,7 @@ export default function HowItWorks() {
           <h2 className="font-semibold text-slate-900">Privacy and engineering</h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-600">
             <li>No database and no storage: the resume lives in browser memory, and the server never logs it.</li>
-            <li>Next.js and TypeScript on Vercel. Claude Opus 5.5 with structured outputs validated by Zod schemas.</li>
+            <li>Next.js and TypeScript on Vercel. Claude Sonnet 5.5 with structured outputs validated by Zod schemas.</li>
             <li>Server-side refusal fallbacks, input limits, rate limiting, and an optional access code.</li>
             <li>Unit tests run the guardrail against a fake model that deliberately fabricates.</li>
           </ul>
