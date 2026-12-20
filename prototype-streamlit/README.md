@@ -4,7 +4,8 @@ The first version of Career Translator, built to prove the no-fabrication guardr
 
 ```bash
 cd prototype-streamlit
-../.venv/bin/pip install -r requirements-dev.txt
-../.venv/bin/python -m pytest tests -q        # offline tests
-ANTHROPIC_API_KEY=... ../.venv/bin/streamlit run app.py
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+python -m pytest tests -q                     # offline tests
+ANTHROPIC_API_KEY=... streamlit run app.py
 ```
